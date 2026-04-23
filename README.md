@@ -2,11 +2,24 @@
 
 This document provides a comprehensive technical guide to the architecture, implementation, and deployment of the Customer Support AI Agent, an autonomous system built to manage retail interactions for electronic repair services.
 
-## Chapter 1: Introduction
+## Table of Contents
+
+- [Introduction](#introduction)
+- [Functional Goal](#functional-goal)
+- [Core Logic and Control Flow](#core-logic-and-control-flow)
+- [Integration and Tools](#integration-and-tools)
+- [Knowledge Base (RAG)](#knowledge-base-rag)
+- [Technical Stack](#technical-stack)
+- [Installation Guide](#installation-guide)
+- [Configuration](#configuration)
+- [Execution and Deployment](#execution-and-deployment)
+- [Future Roadmap](#future-roadmap)
+
+## Introduction
 
 The Customer Support AI Agent is a sophisticated, standalone automation system designed to handle the lifecycle of customer inquiries for Santifer iRepair. By leveraging state-of-the-art language models and graph-based orchestration, the agent provides a human-like assistance experience that transitions smoothly between problem diagnosis and transactional conversion.
 
-## Chapter 2: Functional Goal
+## Functional Goal
 
 The primary objective of the system is to assist users in identifying device failures across mobiles, tablets, and smartwatches. Beyond simple interaction, the agent is programmed to drive business conversion by:
 - Identifying specific device models and symptoms.
@@ -14,7 +27,7 @@ The primary objective of the system is to assist users in identifying device fai
 - Facilitating appointment scheduling or component backordering based on stock availability.
 - Maintaining a professional, empathetic, and decisive tone.
 
-## Chapter 3: Core Logic and Control Flow
+## Core Logic and Control Flow
 
 The system logic is managed via a directed graph architecture (LangGraph). This allows for a reactive control flow where the agent can:
 - Reason about the user's intent.
@@ -22,7 +35,7 @@ The system logic is managed via a directed graph architecture (LangGraph). This 
 - Loop back for clarification if parameters (like model name) are missing.
 - Persist state across turns to ensure continuity in complex diagnostic threads.
 
-## Chapter 4: Integration and Tools
+## Integration and Tools
 
 The agent is equipped with a suite of deterministic tools that bridge the gap between LLM reasoning and business logic:
 - **Price Engine**: A simulated version of the Airtable backend that returns pricing and metadata.
@@ -30,13 +43,13 @@ The agent is equipped with a suite of deterministic tools that bridge the gap be
 - **Communication Bridge**: A slack-based notification tool for escalating unresolved issues to human staff.
 - **Order Management**: Logic to handle part reservations and registration.
 
-## Chapter 5: Knowledge Base (RAG)
+## Knowledge Base (RAG)
 
 To provide accurate operational data, the system utilizes Retrieval-Augmented Generation. Local store policies, warranty details, and shop locations are indexed in a ChromaDB vector store.
 - **Ingestion**: Documents are chunked and converted to embeddings using Google's embedding models.
 - **Retrieval**: The agent uses a top-k similarity search to ground its responses in factual store data, preventing hallucinations regarding operational hours or guarantees.
 
-## Chapter 6: Technical Stack
+## Technical Stack
 
 - **Large Language Model**: Google Gemini Flash (Latest), optimized for low-latency tool calling.
 - **Agent Framework**: LangChain / LangGraph.
@@ -44,7 +57,7 @@ To provide accurate operational data, the system utilizes Retrieval-Augmented Ge
 - **Interface Layer**: Gradio Framework for the web UI.
 - **Environment Management**: Python 3.10+ with standard virtual environment isolation.
 
-## Chapter 7: Installation Guide
+## Installation Guide
 
 To set up the development environment:
 1. Clone the repository to your local machine.
@@ -58,7 +71,7 @@ To set up the development environment:
    pip install -r requirements.txt
    ```
 
-## Chapter 8: Configuration
+## Configuration
 
 System behavior is controlled via environment variables. Create a `.env` file in the root directory:
 ```env
@@ -66,7 +79,7 @@ GEMINI_API_KEY=your_key_here
 ```
 Note: Ensure `.env` is never committed to version control; a template is provided in `.env.example`.
 
-## Chapter 9: Execution and Deployment
+## Execution and Deployment
 
 ### Data Ingestion
 Before running the agent, initialize the local vector database:
@@ -81,7 +94,7 @@ python3 app.py
 ```
 Connectivity will be established on port 7860. The system is designed to be easily containerized for cloud deployment.
 
-## Chapter 10: Future Roadmap
+## Future Roadmap
 
 Planned enhancements for subsequent versions include:
 - Integration with live Airtable and Slack APIs.
