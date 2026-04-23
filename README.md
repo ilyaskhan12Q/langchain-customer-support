@@ -13,6 +13,7 @@ This document provides a comprehensive technical guide to the architecture, impl
 - [Installation Guide](#installation-guide)
 - [Configuration](#configuration)
 - [Execution and Deployment](#execution-and-deployment)
+- [WhatsApp Integration](#whatsapp-integration)
 - [Future Roadmap](#future-roadmap)
 
 ## Introduction
@@ -93,6 +94,27 @@ Run the main application entry point:
 python3 app.py
 ```
 Connectivity will be established on port 7860. The system is designed to be easily containerized for cloud deployment.
+
+## WhatsApp Integration
+
+The project includes a standalone WhatsApp webhook server built with FastAPI. It handles incoming messages via the Meta WhatsApp Cloud API and routes them through the AI agent.
+
+### Configuration
+
+1. **Meta App Setup**: Create a WhatsApp App in the Meta for Developers dashboard.
+2. **Webhook**: Point your webhook URL to `https://your-domain.com/webhook`.
+3. **Environment Variables**:
+   - `WHATSAPP_TOKEN`: Permanent access token from Meta.
+   - `WHATSAPP_PHONE_NUMBER_ID`: The ID of your WhatsApp phone number.
+   - `VERIFY_TOKEN`: A custom string for webhook verification.
+
+### Running the WhatsApp Server
+
+Launch the server using Uvicorn:
+```bash
+python3 whatsapp_server.py
+```
+The server will be available on port 8000. For local development, use a tunnel like Ngrok to expose the environment.
 
 ## Future Roadmap
 

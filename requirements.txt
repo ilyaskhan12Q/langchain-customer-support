@@ -6,3 +6,6 @@ python-dotenv
 chromadb
 gradio
 tiktoken
+fastapi
+uvicorn
+requests
