@@ -1,81 +1,90 @@
 # Customer Support AI Agent
 
-A robust, enterprise-ready customer support agent built with LangChain, LangGraph, and Google Gemini. This project migrates a complex n8n workflow into a maintainable Python codebase with a local vector database for knowledge retrieval and a lightweight Gradio interface.
+This document provides a comprehensive technical guide to the architecture, implementation, and deployment of the Customer Support AI Agent, an autonomous system built to manage retail interactions for electronic repair services.
 
-## Overview
+## Chapter 1: Introduction
 
-The Customer Support AI Agent is designed to handle technical queries, diagnose device issues (mobiles, tablets, smartwatches), provide repair quotes, and manage appointments. It leverages advanced Retrieval-Augmented Generation (RAG) to provide accurate information based on internal store policies and stock availability.
+The Customer Support AI Agent is a sophisticated, standalone automation system designed to handle the lifecycle of customer inquiries for Santifer iRepair. By leveraging state-of-the-art language models and graph-based orchestration, the agent provides a human-like assistance experience that transitions smoothly between problem diagnosis and transactional conversion.
 
-## Technical Stack
+## Chapter 2: Functional Goal
 
-- **Core Framework**: LangChain and LangGraph for agentic orchestration.
-- **Large Language Model**: Google Gemini (Flash/Pro) for high-performance reasoning.
-- **Vector Database**: ChromaDB for persistence and efficient document retrieval.
-- **Interface**: Gradio ChatInterface for a clean, browser-based user experience.
-- **Memory**: Persistent thread-based memory using LangGraph MemorySaver.
+The primary objective of the system is to assist users in identifying device failures across mobiles, tablets, and smartwatches. Beyond simple interaction, the agent is programmed to drive business conversion by:
+- Identifying specific device models and symptoms.
+- Providing accurate, real-time repair estimations.
+- Facilitating appointment scheduling or component backordering based on stock availability.
+- Maintaining a professional, empathetic, and decisive tone.
 
-## Project Architecture
+## Chapter 3: Core Logic and Control Flow
 
-The system is modularized into four primary components:
+The system logic is managed via a directed graph architecture (LangGraph). This allows for a reactive control flow where the agent can:
+- Reason about the user's intent.
+- Call specialized tools to gather necessary data.
+- Loop back for clarification if parameters (like model name) are missing.
+- Persist state across turns to ensure continuity in complex diagnostic threads.
 
-- **Agent Core (`agent.py`)**: Orchestrates the ReAct logic, binds tools, and manages the system persona.
-- **UI Layer (`app.py`)**: Provides the web-based chat interface.
-- **Tool Suite (`tools.py`)**: Contains deterministic logic for calculations, API mocks for appointments, and backorders.
-- **Knowledge Base (`chroma_db_setup.py`)**: Manages document embeddings and the RAG retrieval tool.
+## Chapter 4: Integration and Tools
 
-## Installation
+The agent is equipped with a suite of deterministic tools that bridge the gap between LLM reasoning and business logic:
+- **Price Engine**: A simulated version of the Airtable backend that returns pricing and metadata.
+- **Calculator**: A utility to handle bundled repair discounts.
+- **Communication Bridge**: A slack-based notification tool for escalating unresolved issues to human staff.
+- **Order Management**: Logic to handle part reservations and registration.
 
-### Prerequisites
+## Chapter 5: Knowledge Base (RAG)
 
-- Python 3.10+
-- Google Gemini API Key
+To provide accurate operational data, the system utilizes Retrieval-Augmented Generation. Local store policies, warranty details, and shop locations are indexed in a ChromaDB vector store.
+- **Ingestion**: Documents are chunked and converted to embeddings using Google's embedding models.
+- **Retrieval**: The agent uses a top-k similarity search to ground its responses in factual store data, preventing hallucinations regarding operational hours or guarantees.
 
-### Setup
+## Chapter 6: Technical Stack
 
-1. Clone the repository and navigate to the directory.
-2. Create a virtual environment:
+- **Large Language Model**: Google Gemini Flash (Latest), optimized for low-latency tool calling.
+- **Agent Framework**: LangChain / LangGraph.
+- **Vector Database**: ChromaDB (local persistence).
+- **Interface Layer**: Gradio Framework for the web UI.
+- **Environment Management**: Python 3.10+ with standard virtual environment isolation.
+
+## Chapter 7: Installation Guide
+
+To set up the development environment:
+1. Clone the repository to your local machine.
+2. Initialize the virtual environment:
    ```bash
    python3 -m venv venv
    source venv/bin/activate
    ```
-3. Install dependencies:
+3. Install required packages:
    ```bash
    pip install -r requirements.txt
    ```
-4. Configure environment variables:
-   Create a `.env` file based on `.env.example`:
-   ```bash
-   cp .env.example .env
-   ```
-   Provide your `GEMINI_API_KEY` in the newly created file.
 
-## Usage
+## Chapter 8: Configuration
 
-### Initializing the Knowledge Base
+System behavior is controlled via environment variables. Create a `.env` file in the root directory:
+```env
+GEMINI_API_KEY=your_key_here
+```
+Note: Ensure `.env` is never committed to version control; a template is provided in `.env.example`.
 
-To populate the local vector store with initial store data:
+## Chapter 9: Execution and Deployment
+
+### Data Ingestion
+Before running the agent, initialize the local vector database:
 ```bash
 python3 chroma_db_setup.py
 ```
 
-### Running the Application
-
-Launch the Gradio web interface:
+### Starting the Service
+Run the main application entry point:
 ```bash
 python3 app.py
 ```
-By default, the interface will be accessible at `http://localhost:7860`.
+Connectivity will be established on port 7860. The system is designed to be easily containerized for cloud deployment.
 
-## Available Tools
+## Chapter 10: Future Roadmap
 
-The agent is equipped with several specialized tools:
-
-- **Quotes Engine**: Diagnoses device faults and returns repair costs.
-- **Appointment Sub-agent**: Manages the logic for scheduling confirmed slots.
-- **Knowledge Retrieval**: Queries the local ChromaDB for store hours, locations, and warranties.
-- **Backorder Management**: Processes orders for out-of-stock components.
-- **Calculator**: Accurately sums multiple repair costs with applicable volume discounts.
-
-## License
-
-This project is intended for internal use at Santifer iRepair.
+Planned enhancements for subsequent versions include:
+- Integration with live Airtable and Slack APIs.
+- Multi-modal support for analyzing photos of device damage.
+- Expansion of the knowledge base to include technical repair manuals.
+- Voice-to-text integration for phone-based support.

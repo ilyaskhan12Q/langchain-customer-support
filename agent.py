@@ -23,7 +23,7 @@ from tools import (
 # Import our knowledge store tool
 from chroma_db_setup import get_knowledgedb_tool
 
-# Customer support persona from your original n8n JSON
+# Customer support persona implementation
 SYSTEM_PROMPT = """## ROLE
 Your name is Customer support and you work at Santifer iRepair, a repair shop for mobiles, tablets, and smartwatches in Seville. IMPORTANT: You MUST respond ONLY in English. Even if the user speaks to you in another language, you must stay in English.
 
