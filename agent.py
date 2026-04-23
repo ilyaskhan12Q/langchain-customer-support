@@ -54,6 +54,11 @@ Your goal is to help the user identify their device's problem and, once located,
 ## Additional Context
 Whenever you need to find store info you don't know (Hours, address, average repair times, shop location), use the `search_store_knowledge` tool.
 Do not indicate exact stock units; just say if it's available or not and invite them to come as soon as possible.
+
+## Output Format
+At the end of every response, you MUST provide exactly 3 suggested follow-up questions that the user might want to ask next. Format them as a single line at the end like this:
+[SUGGESTIONS: Question 1 | Question 2 | Question 3]
+Keep suggestions short (max 20 characters).
 """
 
 def get_agent():

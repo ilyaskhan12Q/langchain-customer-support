@@ -1,4 +1,5 @@
 import os
+import re
 import requests
 from fastapi import FastAPI, Request, Response, HTTPException
 from agent import get_agent
@@ -16,30 +17,35 @@ VERIFY_TOKEN = os.getenv("VERIFY_TOKEN")
 # Initialize the agent
 agent_executor = get_agent()
 
+def parse_suggestions(text):
+    """
+    Extracts suggestions from the agent's output.
+    Format: [SUGGESTIONS: Q1 | Q2 | Q3]
+    """
+    pattern = r"\[SUGGESTIONS: (.*?)\]"
+    match = re.search(pattern, text)
+    if match:
+        suggestions_str = match.group(1)
+        suggestions = [s.strip()[:20] for s in suggestions_str.split("|")] # Max 20 chars for WA buttons
+        clean_text = re.sub(pattern, "", text).strip()
+        return clean_text, suggestions
+    return text, []
+
 @app.get("/webhook")
 async def verify_webhook(request: Request):
-    """
-    Handles the verification challenge from Meta during webhook setup.
-    """
     params = request.query_params
     mode = params.get("hub.mode")
     token = params.get("hub.verify_token")
     challenge = params.get("hub.challenge")
 
     if mode == "subscribe" and token == VERIFY_TOKEN:
-        print("Webhook verified successfully.")
         return Response(content=challenge, media_type="text/plain")
     else:
         raise HTTPException(status_code=403, detail="Verification token mismatch")
 
 @app.post("/webhook")
 async def handle_webhook(request: Request):
-    """
-    Receives incoming WhatsApp messages and processes them through the AI agent.
-    """
     body = await request.json()
-    
-    # Check if this is a message event
     try:
         entries = body.get("entry", [])
         for entry in entries:
@@ -50,25 +56,28 @@ async def handle_webhook(request: Request):
                 if messages:
                     msg = messages[0]
                     from_number = msg.get("from")
+                    
+                    # Handle text messages
                     text_body = msg.get("text", {}).get("body")
                     
+                    # Handle button responses (Interactive messages)
+                    if msg.get("type") == "interactive":
+                        text_body = msg.get("interactive", {}).get("button_reply", {}).get("title")
+                    
                     if text_body:
-                        # Process message with LangChain agent
-                        # We use the phone number as the thread_id to persist memory per user
                         config = {"configurable": {"thread_id": f"wa_{from_number}"}}
-                        
-                        print(f"Received message from {from_number}: {text_body}")
-                        
                         response = agent_executor.invoke(
                             {"messages": [("user", text_body)]},
                             config=config,
                         )
                         
-                        # Extract agent's last message
                         agent_response = response["messages"][-1].content
+                        clean_text, suggestions = parse_suggestions(agent_response)
                         
-                        # Send response back to WhatsApp
-                        send_whatsapp_message(from_number, agent_response)
+                        if suggestions:
+                            send_whatsapp_buttons(from_number, clean_text, suggestions)
+                        else:
+                            send_whatsapp_message(from_number, clean_text)
                         
         return {"status": "success"}
     except Exception as e:
@@ -76,26 +85,45 @@ async def handle_webhook(request: Request):
         return {"status": "error", "message": str(e)}
 
 def send_whatsapp_message(to_number: str, text: str):
-    """
-    Sends a message back to the user via the WhatsApp Cloud API.
-    """
     url = f"https://graph.facebook.com/v17.0/{PHONE_NUMBER_ID}/messages"
-    headers = {
-        "Authorization": f"Bearer {WHATSAPP_TOKEN}",
-        "Content-Type": "application/json",
-    }
+    headers = {"Authorization": f"Bearer {WHATSAPP_TOKEN}", "Content-Type": "application/json"}
     payload = {
         "messaging_product": "whatsapp",
         "to": to_number,
         "type": "text",
         "text": {"body": text},
     }
+    requests.post(url, json=payload, headers=headers)
+
+def send_whatsapp_buttons(to_number: str, text: str, suggestions: list):
+    """
+    Sends an Interactive Button message via WhatsApp Cloud API.
+    """
+    url = f"https://graph.facebook.com/v17.0/{PHONE_NUMBER_ID}/messages"
+    headers = {"Authorization": f"Bearer {WHATSAPP_TOKEN}", "Content-Type": "application/json"}
     
-    response = requests.post(url, json=payload, headers=headers)
-    if response.status_code != 200:
-        print(f"Failed to send message: {response.text}")
-    else:
-        print(f"Message sent to {to_number}")
+    buttons = []
+    for i, s in enumerate(suggestions[:3]): # Max 3 buttons
+        buttons.append({
+            "type": "reply",
+            "reply": {
+                "id": f"suggestion_{i}",
+                "title": s
+            }
+        })
+    
+    payload = {
+        "messaging_product": "whatsapp",
+        "to": to_number,
+        "type": "interactive",
+        "interactive": {
+            "type": "button",
+            "body": {"text": text},
+            "action": {"buttons": buttons}
+        }
+    }
+    
+    requests.post(url, json=payload, headers=headers)
 
 if __name__ == "__main__":
     import uvicorn
