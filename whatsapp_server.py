@@ -17,6 +17,10 @@ VERIFY_TOKEN = os.getenv("VERIFY_TOKEN")
 # Initialize the agent
 agent_executor = get_agent()
 
+@app.get("/")
+async def health_check():
+    return {"status": "online", "message": "WhatsApp Webhook Server is running. Use /webhook for Meta configuration."}
+
 def parse_suggestions(text):
     """
     Extracts suggestions from the agent's output.
@@ -87,13 +91,21 @@ async def handle_webhook(request: Request):
 def send_whatsapp_message(to_number: str, text: str):
     url = f"https://graph.facebook.com/v17.0/{PHONE_NUMBER_ID}/messages"
     headers = {"Authorization": f"Bearer {WHATSAPP_TOKEN}", "Content-Type": "application/json"}
+    
+    # Ensure no '+' in phone number
+    to_number = to_number.replace("+", "")
+    
     payload = {
         "messaging_product": "whatsapp",
         "to": to_number,
         "type": "text",
         "text": {"body": text},
     }
-    requests.post(url, json=payload, headers=headers)
+    response = requests.post(url, json=payload, headers=headers)
+    if response.status_code != 200:
+        print(f"FAILED to send text: {response.status_code} - {response.text}")
+    else:
+        print(f"SUCCESS sending text to {to_number}")
 
 def send_whatsapp_buttons(to_number: str, text: str, suggestions: list):
     """
@@ -101,6 +113,9 @@ def send_whatsapp_buttons(to_number: str, text: str, suggestions: list):
     """
     url = f"https://graph.facebook.com/v17.0/{PHONE_NUMBER_ID}/messages"
     headers = {"Authorization": f"Bearer {WHATSAPP_TOKEN}", "Content-Type": "application/json"}
+    
+    # Ensure no '+' in phone number
+    to_number = to_number.replace("+", "")
     
     buttons = []
     for i, s in enumerate(suggestions[:3]): # Max 3 buttons
@@ -123,7 +138,11 @@ def send_whatsapp_buttons(to_number: str, text: str, suggestions: list):
         }
     }
     
-    requests.post(url, json=payload, headers=headers)
+    response = requests.post(url, json=payload, headers=headers)
+    if response.status_code != 200:
+        print(f"FAILED to send buttons: {response.status_code} - {response.text}")
+    else:
+        print(f"SUCCESS sending buttons to {to_number}")
 
 if __name__ == "__main__":
     import uvicorn

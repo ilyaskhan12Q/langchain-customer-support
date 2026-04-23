@@ -101,12 +101,24 @@ The project includes a standalone WhatsApp webhook server built with FastAPI. It
 
 ### Configuration
 
-1. **Meta App Setup**: Create a WhatsApp App in the Meta for Developers dashboard.
-2. **Webhook**: Point your webhook URL to `https://your-domain.com/webhook`.
-3. **Environment Variables**:
-   - `WHATSAPP_TOKEN`: Permanent access token from Meta.
-   - `WHATSAPP_PHONE_NUMBER_ID`: The ID of your WhatsApp phone number.
-   - `VERIFY_TOKEN`: A custom string for webhook verification.
+To get your credentials, follow these steps in the [Meta for Developers Portal](https://developers.facebook.com/):
+
+1.  **Create an App**: Choose the **Other** type, then select **Business**.
+2.  **Add WhatsApp**: Find the WhatsApp product and click **Set up**.
+3.  **Get IDs (API Setup tab)**:
+    -   **Phone Number ID**: Found under the "Step 1: Select phone numbers" section.
+    -   **Temporary Access Token**: Found at the top of the same page (valid for 24 hours). For production, use a **System User Access Token**.
+4.  **Set Webhook (Configuration tab)**:
+    -   **Callback URL**: Your public server URL + `/webhook` (e.g., `https://your-tunnel.ngrok-free.app/webhook`).
+    -   **Verify Token**: A string **you create** (e.g., `my_secure_token`). You must add this same string to your `.env` file as `VERIFY_TOKEN`.
+    -   **Webhooks Fields**: Click **Manage** and subscribe to **messages**.
+
+### Environment Variables
+
+Configure these in your `.env` file:
+- `WHATSAPP_TOKEN`: Your access token (Temporary or System User).
+- `WHATSAPP_PHONE_NUMBER_ID`: The specific ID for your sending number.
+- `VERIFY_TOKEN`: The matching string you entered in the Meta dashboard.
 
 ### Running the WhatsApp Server
 
